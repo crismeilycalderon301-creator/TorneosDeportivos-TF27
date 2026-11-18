@@ -1,0 +1,8 @@
+<Solution>
+  <Project Path="TorneosDeportivos.Api/TorneosDeportivos.Api.csproj" />
+  <Project Path="TorneosDeportivos.Application/TorneosDeportivos.Application.csproj" />
+  <Project Path="TorneosDeportivos.Domain/TorneosDeportivos.Domain.csproj" />
+  <Project Path="TorneosDeportivos.Infrastructure/TorneosDeportivos.Infrastructure.csproj" />
+  <Project Path="TorneosDeportivos.Tests/TorneosDeportivos.Tests.csproj" />
+  <Project Path="TorneosDeportivos.Web/TorneosDeportivos.Web.csproj" />
+</Solution>

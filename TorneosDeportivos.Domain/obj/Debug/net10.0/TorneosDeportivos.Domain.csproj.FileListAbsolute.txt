@@ -1,0 +1,11 @@
+C:\Users\blute\Documents\TorneosDeportivos\TorneosDeportivos.Domain\bin\Debug\net10.0\TorneosDeportivos.Domain.deps.json
+C:\Users\blute\Documents\TorneosDeportivos\TorneosDeportivos.Domain\bin\Debug\net10.0\TorneosDeportivos.Domain.dll
+C:\Users\blute\Documents\TorneosDeportivos\TorneosDeportivos.Domain\bin\Debug\net10.0\TorneosDeportivos.Domain.pdb
+C:\Users\blute\Documents\TorneosDeportivos\TorneosDeportivos.Domain\obj\Debug\net10.0\TorneosDeportivos.Domain.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\blute\Documents\TorneosDeportivos\TorneosDeportivos.Domain\obj\Debug\net10.0\TorneosDeportivos.Domain.AssemblyInfoInputs.cache
+C:\Users\blute\Documents\TorneosDeportivos\TorneosDeportivos.Domain\obj\Debug\net10.0\TorneosDeportivos.Domain.AssemblyInfo.cs
+C:\Users\blute\Documents\TorneosDeportivos\TorneosDeportivos.Domain\obj\Debug\net10.0\TorneosDeportivos.Domain.csproj.CoreCompileInputs.cache
+C:\Users\blute\Documents\TorneosDeportivos\TorneosDeportivos.Domain\obj\Debug\net10.0\TorneosDeportivos.Domain.dll
+C:\Users\blute\Documents\TorneosDeportivos\TorneosDeportivos.Domain\obj\Debug\net10.0\refint\TorneosDeportivos.Domain.dll
+C:\Users\blute\Documents\TorneosDeportivos\TorneosDeportivos.Domain\obj\Debug\net10.0\TorneosDeportivos.Domain.pdb
+C:\Users\blute\Documents\TorneosDeportivos\TorneosDeportivos.Domain\obj\Debug\net10.0\ref\TorneosDeportivos.Domain.dll
