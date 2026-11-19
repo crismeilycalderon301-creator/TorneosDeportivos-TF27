@@ -1,5 +1,8 @@
 <Solution>
-  <Project Path="TorneosDeportivos.Api/TorneosDeportivos.Api.csproj" />
+  <Folder Name="/src/">
+    <Project Path="TorneosDeportivos.Api/TorneosDeportivos.Api.csproj" />
+  </Folder>
+  <Folder Name="/tests/" />
   <Project Path="TorneosDeportivos.Application/TorneosDeportivos.Application.csproj" />
   <Project Path="TorneosDeportivos.Domain/TorneosDeportivos.Domain.csproj" />
   <Project Path="TorneosDeportivos.Infrastructure/TorneosDeportivos.Infrastructure.csproj" />
