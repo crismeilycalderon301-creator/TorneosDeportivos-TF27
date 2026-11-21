@@ -26,7 +26,7 @@ SDK de .NET 10 y SQL Server (Express o LocalDB) en `localhost`.
 
 ## Base de datos
 Las migraciones construyen una base vacía llamada `INF5130_TF27_App` con las tablas del dominio y las de Identity.
-Los scripts originales del maestro (`database/`) quedan como referencia del esquema inicial; se usa una base separada.
+Los scripts originales del maestro (carpeta `database/` del paquete INF5130_TF27.zip) se usaron solo como referencia del esquema inicial; esta solución usa una base separada creada desde las migraciones.
 Para reconstruirla desde cero con la herramienta de EF:
 `dotnet ef database update --project TorneosDeportivos.Infrastructure --startup-project TorneosDeportivos.Api`
 
