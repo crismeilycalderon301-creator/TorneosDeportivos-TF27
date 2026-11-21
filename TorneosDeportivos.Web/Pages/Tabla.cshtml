@@ -1,0 +1,48 @@
+@page
+@inject ApiCliente Api
+@{
+    ViewData["Title"] = "Tabla de posiciones";
+}
+
+<h1>Tabla de posiciones</h1>
+
+@if (Error is not null)
+{
+    <div class="alert alert-warning">@Error</div>
+}
+
+<table class="tabla">
+    <thead>
+        <tr><th>#</th><th>Equipo</th><th>PJ</th><th>PG</th><th>PE</th><th>PP</th><th>GF</th><th>GC</th><th>DG</th><th>Pts</th></tr>
+    </thead>
+    <tbody>
+        @foreach (var f in Filas)
+        {
+            <tr class="@(f.Posicion == 1 ? "lider" : "")">
+                <td>@f.Posicion</td>
+                <td>@f.EquipoNombre</td>
+                <td>@f.Pj</td><td>@f.Pg</td><td>@f.Pe</td><td>@f.Pp</td>
+                <td>@f.Gf</td><td>@f.Gc</td>
+                <td>@(f.Dg > 0 ? "+" + f.Dg : f.Dg.ToString())</td>
+                <td><strong>@f.Puntos</strong></td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@if (!Filas.Any())
+{
+    <p class="vacio">Todavía no hay equipos en la tabla.</p>
+}
+
+@functions {
+    public List<FilaVm> Filas { get; set; } = new();
+    public string? Error { get; set; }
+
+    public async Task OnGetAsync()
+    {
+        var r = await Api.GetAsync<List<FilaVm>>("api/clasificacion");
+        Filas = r.Datos ?? new();
+        Error = r.Error;
+    }
+}

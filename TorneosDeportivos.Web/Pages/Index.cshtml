@@ -1,10 +1,33 @@
 ﻿@page
-@model IndexModel
+@inject ApiCliente Api
 @{
-    ViewData["Title"] = "Home page";
+    ViewData["Title"] = "Inicio";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+<h1>Inicio</h1>
+
+@if (Resumen is null)
+{
+    <div class="alert alert-warning">@(Error ?? "No se pudo cargar el resumen.")</div>
+}
+else
+{
+    <div class="tarjetas">
+        <div class="tarjeta"><span>@Resumen.EquiposInscritos</span><small>Equipos inscritos</small></div>
+        <div class="tarjeta"><span>@Resumen.EquiposBorrador</span><small>Equipos en borrador</small></div>
+        <div class="tarjeta"><span>@Resumen.PartidosProgramados</span><small>Partidos programados</small></div>
+        <div class="tarjeta"><span>@Resumen.PartidosFinalizados</span><small>Partidos finalizados</small></div>
+    </div>
+}
+
+@functions {
+    public ResumenVm? Resumen { get; set; }
+    public string? Error { get; set; }
+
+    public async Task OnGetAsync()
+    {
+        var r = await Api.GetAsync<ResumenVm>("api/dashboard");
+        Resumen = r.Datos;
+        Error = r.Error;
+    }
+}

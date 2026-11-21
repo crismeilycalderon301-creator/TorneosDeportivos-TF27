@@ -1,0 +1,54 @@
+@page
+@using System.Security.Claims
+@using Microsoft.AspNetCore.Authentication
+@using Microsoft.AspNetCore.Authentication.Cookies
+@inject ApiCliente Api
+@{
+    ViewData["Title"] = "Iniciar sesión";
+}
+
+<div class="login-caja">
+    <h1>🏆 Liga de Torneos</h1>
+    <p class="sub">Inicia sesión para continuar</p>
+    @if (Error is not null)
+    {
+        <div class="alert alert-danger">@Error</div>
+    }
+    <form method="post">
+        <label>Correo</label>
+        <input name="email" type="email" class="form-control" value="@Email" required />
+        <label>Contraseña</label>
+        <input name="contrasena" type="password" class="form-control" required />
+        <button class="btn btn-primario w-100 mt-4">Entrar</button>
+    </form>
+</div>
+
+@functions {
+    public string? Error { get; set; }
+    public string? Email { get; set; }
+
+    public async Task<IActionResult> OnPostAsync(string email, string contrasena)
+    {
+        var respuesta = await Api.LoginAsync(email, contrasena);
+        if (respuesta.Datos is null)
+        {
+            Error = respuesta.Error;
+            Email = email;
+            return Page();
+        }
+
+        var sesion = respuesta.Datos;
+        var claims = new List<Claim>
+        {
+            new(ClaimTypes.Name, sesion.Nombre),
+            new("access_token", sesion.AccessToken)
+        };
+        claims.AddRange(sesion.Roles.Select(r => new Claim(ClaimTypes.Role, r)));
+
+        var identidad = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
+        await HttpContext.SignInAsync(
+            CookieAuthenticationDefaults.AuthenticationScheme, new ClaimsPrincipal(identidad));
+
+        return RedirectToPage("/Index");
+    }
+}

@@ -1,0 +1,109 @@
+@page
+@inject ApiCliente Api
+@{
+    ViewData["Title"] = "Partidos";
+}
+
+<h1>Partidos</h1>
+
+@if (Error is not null)
+{
+    <div class="alert alert-warning">@Error</div>
+}
+
+<form method="post" asp-page-handler="Programar" class="form-linea">
+    <select name="localId" class="form-select" style="max-width:220px" required>
+        <option value="">Local</option>
+        @foreach (var e in Inscritos)
+        {
+            <option value="@e.Id">@e.Nombre</option>
+        }
+    </select>
+    <select name="visitanteId" class="form-select" style="max-width:220px" required>
+        <option value="">Visitante</option>
+        @foreach (var e in Inscritos)
+        {
+            <option value="@e.Id">@e.Nombre</option>
+        }
+    </select>
+    <input type="date" name="fecha" class="form-control" style="max-width:170px" required />
+    <input type="time" name="hora" class="form-control" style="max-width:130px" required />
+    <button class="btn btn-primario">Programar partido</button>
+</form>
+
+<table class="tabla">
+    <thead>
+        <tr><th>Fecha</th><th>Hora</th><th>Local</th><th>Marcador</th><th>Visitante</th><th>Estado</th></tr>
+    </thead>
+    <tbody>
+        @foreach (var p in Partidos)
+        {
+            <tr>
+                <td>@p.Fecha</td>
+                <td>@p.Hora</td>
+                <td>@Nombre(p.LocalId)</td>
+                <td>
+                    @if (p.Resultado is not null)
+                    {
+                        <strong>@p.Resultado.GolesLocal - @p.Resultado.GolesVisitante</strong>
+                    }
+                    else
+                    {
+                        <form method="post" asp-page-handler="Resultado" asp-route-id="@p.Id" class="acciones">
+                            <input type="number" name="golesLocal" min="0" max="99" class="form-control form-control-sm" style="width:70px" required />
+                            <input type="number" name="golesVisitante" min="0" max="99" class="form-control form-control-sm" style="width:70px" required />
+                            <button class="btn btn-sm btn-primario">Guardar</button>
+                        </form>
+                    }
+                </td>
+                <td>@Nombre(p.VisitanteId)</td>
+                <td><span class="chip @(p.Estado == "Finalizado" ? "chip-ok" : "chip-borrador")">@p.Estado</span></td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@if (!Partidos.Any())
+{
+    <p class="vacio">Todavía no hay partidos programados.</p>
+}
+
+@functions {
+    public List<PartidoVm> Partidos { get; set; } = new();
+    public List<EquipoVm> Inscritos { get; set; } = new();
+    private Dictionary<int, string> _nombres = new();
+    public string? Error { get; set; }
+
+    public string Nombre(int id) => _nombres.TryGetValue(id, out var n) ? n : $"#{id}";
+
+    public async Task OnGetAsync()
+    {
+        var p = await Api.GetAsync<List<PartidoVm>>("api/partidos");
+        var e = await Api.GetAsync<List<EquipoVm>>("api/equipos");
+        Partidos = p.Datos ?? new();
+        var equipos = e.Datos ?? new();
+        _nombres = equipos.ToDictionary(x => x.Id, x => x.Nombre);
+        Inscritos = equipos.Where(x => x.Estado == "Inscrito").ToList();
+        Error = p.Error ?? e.Error;
+    }
+
+    public async Task<IActionResult> OnPostProgramarAsync(int localId, int visitanteId, string fecha, string hora)
+    {
+        var error = await Api.EnviarAsync(HttpMethod.Post, "api/partidos", new { localId, visitanteId, fecha, hora });
+        Notificar(error, "Partido programado.");
+        return RedirectToPage();
+    }
+
+    public async Task<IActionResult> OnPostResultadoAsync(int id, int golesLocal, int golesVisitante)
+    {
+        var error = await Api.EnviarAsync(HttpMethod.Post, $"api/partidos/{id}/resultado", new { golesLocal, golesVisitante });
+        Notificar(error, "Resultado registrado. La tabla ya se actualizó.");
+        return RedirectToPage();
+    }
+
+    private void Notificar(string? error, string ok)
+    {
+        if (error is null) TempData["Ok"] = ok;
+        else TempData["Error"] = error;
+    }
+}

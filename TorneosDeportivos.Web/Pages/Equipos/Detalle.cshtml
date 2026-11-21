@@ -1,0 +1,95 @@
+@page "{id:int}"
+@inject ApiCliente Api
+@{
+    ViewData["Title"] = "Plantilla";
+    var esAdmin = User.IsInRole("Administrador");
+}
+
+<a class="volver" asp-page="/Equipos/Index">← Volver a equipos</a>
+
+@if (Equipo is null)
+{
+    <div class="alert alert-warning">@(Error ?? "Equipo no encontrado.")</div>
+}
+else
+{
+    <h1>
+        @Equipo.Nombre
+        <span class="chip @(Equipo.Estado == "Inscrito" ? "chip-ok" : "chip-borrador")">@Equipo.Estado</span>
+    </h1>
+
+    @if (esAdmin && Equipo.Estado == "Borrador")
+    {
+        <form method="post" asp-page-handler="Agregar" asp-route-id="@Equipo.Id" class="form-linea">
+            <input name="nombre" class="form-control" style="max-width:300px" placeholder="Nombre del jugador" required />
+            <input name="dorsal" type="number" min="1" max="99" class="form-control" style="max-width:110px" placeholder="Dorsal" required />
+            <button class="btn btn-primario">Agregar jugador</button>
+        </form>
+    }
+
+    <table class="tabla">
+        <thead>
+            <tr><th>Dorsal</th><th>Jugador</th><th></th></tr>
+        </thead>
+        <tbody>
+            @foreach (var j in Jugadores)
+            {
+                <tr>
+                    <td>@j.Dorsal</td>
+                    <td>@j.Nombre</td>
+                    <td>
+                        @if (esAdmin && Equipo.Estado == "Borrador")
+                        {
+                            <form method="post" asp-page-handler="Quitar" asp-route-id="@Equipo.Id" asp-route-jugadorId="@j.Id">
+                                <button class="btn btn-sm btn-peligro">Quitar</button>
+                            </form>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    @if (!Jugadores.Any())
+    {
+        <p class="vacio">Este equipo todavía no tiene jugadores.</p>
+    }
+}
+
+@functions {
+    public EquipoVm? Equipo { get; set; }
+    public List<JugadorVm> Jugadores { get; set; } = new();
+    public string? Error { get; set; }
+
+    public async Task OnGetAsync(int id)
+    {
+        var e = await Api.GetAsync<EquipoVm>($"api/equipos/{id}");
+        Equipo = e.Datos;
+        Error = e.Error;
+        if (Equipo is not null)
+        {
+            var j = await Api.GetAsync<List<JugadorVm>>($"api/equipos/{id}/jugadores");
+            Jugadores = j.Datos ?? new();
+        }
+    }
+
+    public async Task<IActionResult> OnPostAgregarAsync(int id, string nombre, int dorsal)
+    {
+        var error = await Api.EnviarAsync(HttpMethod.Post, $"api/equipos/{id}/jugadores", new { nombre, dorsal });
+        Notificar(error, "Jugador agregado.");
+        return RedirectToPage(new { id });
+    }
+
+    public async Task<IActionResult> OnPostQuitarAsync(int id, int jugadorId)
+    {
+        var error = await Api.EnviarAsync(HttpMethod.Delete, $"api/equipos/{id}/jugadores/{jugadorId}");
+        Notificar(error, "Jugador eliminado.");
+        return RedirectToPage(new { id });
+    }
+
+    private void Notificar(string? error, string ok)
+    {
+        if (error is null) TempData["Ok"] = ok;
+        else TempData["Error"] = error;
+    }
+}

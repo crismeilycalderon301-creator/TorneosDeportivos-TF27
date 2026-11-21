@@ -1,0 +1,94 @@
+@page
+@inject ApiCliente Api
+@{
+    ViewData["Title"] = "Equipos";
+    var esAdmin = User.IsInRole("Administrador");
+}
+
+<h1>Equipos</h1>
+
+@if (esAdmin)
+{
+    <form method="post" asp-page-handler="Crear" class="form-linea">
+        <input name="nombre" class="form-control" style="max-width:320px" placeholder="Nombre del nuevo equipo" required />
+        <button class="btn btn-primario">Crear equipo</button>
+    </form>
+}
+
+@if (Error is not null)
+{
+    <div class="alert alert-warning">@Error</div>
+}
+
+<table class="tabla">
+    <thead>
+        <tr><th>Equipo</th><th>Estado</th><th></th></tr>
+    </thead>
+    <tbody>
+        @foreach (var e in Equipos)
+        {
+            <tr>
+                <td>@e.Nombre</td>
+                <td><span class="chip @(e.Estado == "Inscrito" ? "chip-ok" : "chip-borrador")">@e.Estado</span></td>
+                <td>
+                    <div class="acciones">
+                        <a class="btn btn-sm btn-secundario" asp-page="/Equipos/Detalle" asp-route-id="@e.Id">Plantilla</a>
+                        @if (esAdmin && e.Estado == "Borrador")
+                        {
+                            <form method="post" asp-page-handler="Inscribir" asp-route-id="@e.Id">
+                                <button class="btn btn-sm btn-primario">Inscribir</button>
+                            </form>
+                            <form method="post" asp-page-handler="Eliminar" asp-route-id="@e.Id" onsubmit="return confirm('¿Eliminar este equipo?')">
+                                <button class="btn btn-sm btn-peligro">Eliminar</button>
+                            </form>
+                        }
+                    </div>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@if (!Equipos.Any())
+{
+    <p class="vacio">Todavía no hay equipos.</p>
+}
+
+@functions {
+    public List<EquipoVm> Equipos { get; set; } = new();
+    public string? Error { get; set; }
+
+    public async Task OnGetAsync()
+    {
+        var r = await Api.GetAsync<List<EquipoVm>>("api/equipos");
+        Equipos = r.Datos ?? new();
+        Error = r.Error;
+    }
+
+    public async Task<IActionResult> OnPostCrearAsync(string nombre)
+    {
+        var error = await Api.EnviarAsync(HttpMethod.Post, "api/equipos", new { nombre });
+        Notificar(error, "Equipo creado.");
+        return RedirectToPage();
+    }
+
+    public async Task<IActionResult> OnPostInscribirAsync(int id)
+    {
+        var error = await Api.EnviarAsync(HttpMethod.Post, $"api/equipos/{id}/inscripcion");
+        Notificar(error, "Equipo inscrito.");
+        return RedirectToPage();
+    }
+
+    public async Task<IActionResult> OnPostEliminarAsync(int id)
+    {
+        var error = await Api.EnviarAsync(HttpMethod.Delete, $"api/equipos/{id}");
+        Notificar(error, "Equipo eliminado.");
+        return RedirectToPage();
+    }
+
+    private void Notificar(string? error, string ok)
+    {
+        if (error is null) TempData["Ok"] = ok;
+        else TempData["Error"] = error;
+    }
+}
